@@ -1,1 +1,198 @@
+<!DOCTYPE html>
+<html>
 
+<head>
+<meta charset="UTF-8">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tmi.js/1.8.5/tmi.min.js"></script>
+
+<style>
+
+body{
+margin:0;
+background:transparent;
+font-family:Arial;
+}
+
+#box{
+position:absolute;
+bottom:80px;
+left:50%;
+transform:translateX(-50%);
+background:rgba(0,0,0,0.9);
+padding:25px 40px;
+border-radius:12px;
+color:white;
+text-align:center;
+}
+
+#player{
+width:240px;
+height:340px;
+border-radius:10px;
+margin-bottom:10px;
+object-fit:cover;
+}
+
+#timer{
+font-size:22px;
+color:gold;
+}
+
+#winner{
+margin-top:6px;
+color:#7CFFB2;
+font-size:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="box">
+
+<img id="player" src="">
+
+<div>adivina el jugador</div>
+
+<div id="timer">20</div>
+
+<div id="winner"></div>
+
+</div>
+
+<script>
+
+const CHANNEL="elyorley";
+
+const players=[
+
+{
+name:"messi",
+img:"https://efimg.com/efootballhub22/images/player_cards/89136409091415_l.png"
+},
+
+{
+name:"ronaldo",
+img:"https://efimg.com/efootballhub22/images/player_cards/89135066911146_l.png"
+},
+
+{
+name:"mbappe",
+img:"https://efimg.com/efootballhub22/images/player_cards/106764028719230_l.png"
+},
+
+{
+name:"neymar",
+img:"https://efimg.com/efootballhub22/images/player_cards/88039044980128_l.png"
+},
+
+{
+name:"haaland",
+img:"https://efimg.com/efootballhub22/images/player_cards/106754901936551_l.png"
+}
+
+];
+
+let currentPlayer;
+let time=20;
+let active=false;
+let timerInterval;
+
+function spawn(){
+
+clearInterval(timerInterval);
+
+currentPlayer=players[Math.floor(Math.random()*players.length)];
+
+document.getElementById("player").src=currentPlayer.img;
+
+document.getElementById("winner").innerText="";
+
+time=20;
+active=true;
+
+document.getElementById("timer").innerText=time;
+
+timerInterval=setInterval(()=>{
+
+time--;
+
+document.getElementById("timer").innerText=time;
+
+if(time<=0){
+
+clearInterval(timerInterval);
+
+active=false;
+
+document.getElementById("winner").innerText=
+"respuesta: "+currentPlayer.name;
+
+}
+
+},1000);
+
+}
+
+setInterval(spawn,30000);
+
+spawn();
+
+/* TWITCH CHAT */
+
+const client = new tmi.Client({
+
+identity: {
+username: "elyorley",
+password: "oauth:lwyxanryoifpk85mrx6vbm8zzyborl"
+},
+
+connection: {
+secure: true,
+reconnect: true
+},
+
+channels: ["elyorley"]
+
+});
+
+client.connect();
+
+client.on("connected", (addr, port) => {
+console.log("Conectado a Twitch");
+});
+
+client.on("message", (channel, tags, message, self) => {
+
+if(self) return;
+if(!active) return;
+
+let msg = message.toLowerCase();
+
+console.log("Mensaje recibido:", msg);
+
+if(msg.startsWith("!guess")){
+
+let guess = msg.replace("!guess","").trim();
+
+if(guess === currentPlayer.name){
+
+active = false;
+clearInterval(timerInterval);
+
+document.getElementById("winner").innerText =
+tags.username + " adivinó correctamente!";
+
+}
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
